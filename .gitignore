@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual env
+venv/
+.venv/
+
+# Dedicated Contact-GraspNet venv (TF 2.12 + numpy 1.x); rebuilt via SETUP.md
+.cgn_venv/
+
+# Runtime artifacts from the demo
+logs/
+tools/point_clouds/*.npy
+
+# Local config (cached Isaac Sim path)
+config.txt
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+
+# Vendored third-party (cloned locally for IK work, not part of our repo)
+spot_description/
+third_party/
+finaldocs/deliverables/**/.~lock.*#
+
+# v6 deliverable videos — large binaries, delivered on disk (v6_final/video), not via git
+finaldocs/deliverables/v6/video/*.mp4
+finaldocs/deliverables/v6/video/_src/
+finaldocs/deliverables/v6_final/video/*.mp4

@@ -1,0 +1,5 @@
+Drop your 2-3 chosen demo clips here, e.g.:
+  naive_on_NX.mp4   (the blind/retry baseline)
+  ekf_on_NX.mp4     (the EKF first-try grasp)
+They are linked on slide 37 of the deck. Pick the clearest runs.
+The robot appears ONLY in these clips - no other slide uses a robot screenshot.

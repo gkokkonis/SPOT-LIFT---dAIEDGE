@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  CycloneDDS configuration for SPOT brain ↔ Isaac bridge.
+
+  Multicast is disabled because the two machines are on different /24
+  subnets (desktop 192.168.11.31 wired, jetson 192.168.1.5 wired eth0) —
+  consumer routers don't forward multicast between subnets even when
+  they route unicast fine. Explicit unicast peers solve this.
+  (Jetson on wired eth0 192.168.1.5 for ~1.2 ms RTT; WiFi 192.168.2.140
+  stays up as fallback — revert the Peer below to use it.)
+
+  Same file lives on BOTH machines. Each side ignores its own IP when
+  iterating peers, so symmetry is fine.
+
+  Activation (set in your shell or systemd unit before launching anything):
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    export ROS_DOMAIN_ID=42
+    export CYCLONEDDS_URI=file:///path/to/this/cyclonedds.xml
+
+  If you swap WiFi networks and DHCP gives new IPs, update <Peer> values
+  here and `dev_sync.sh` will rsync the change to the Jetson automatically.
+-->
+<CycloneDDS xmlns="https://cdds.io/config"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+  <Domain Id="any">
+    <General>
+      <Interfaces>
+        <!-- Bind to whatever interface has a default route to the peer.
+             Cyclone auto-selects; leaving empty avoids hardcoding
+             enp129s0 vs wlan0. -->
+      </Interfaces>
+      <AllowMulticast>false</AllowMulticast>
+      <MaxMessageSize>65500B</MaxMessageSize>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <Peers>
+        <Peer Address="192.168.11.31"/>   <!-- desktop (wired) -->
+        <Peer Address="192.168.2.101"/>   <!-- jetson NX wired eth0 (current DHCP, 2026-06-22) -->
+        <Peer Address="192.168.2.140"/>   <!-- jetson NX WiFi wlan0 (mgmt/fallback) -->
+      </Peers>
+    </Discovery>
+    <!-- Note: we previously had <SocketReceiveBufferSize min="1MiB"/>
+         to add headroom for WiFi jitter, but the Jetson kernel caps
+         net.core.rmem_max at 425 KB and CycloneDDS fails DDS init
+         when its request can't be satisfied. Default is fine for our
+         6 Hz traffic; if we ever need more, set the kernel limit
+         with `sudo sysctl -w net.core.rmem_max=2097152` first. -->
+  </Domain>
+</CycloneDDS>

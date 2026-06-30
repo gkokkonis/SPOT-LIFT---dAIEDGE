@@ -1,0 +1,31 @@
+[tf_vram_guard] fp16=False xla=False (GRASPNET_FP16=set, GRASPNET_XLA=set to toggle)
+TRT_PKG 8.5.2.2
+TF_TRT_BRIDGE import OK
+/workspace/applications/perception/contact_graspnet/pointnet2/tf_ops/sampling
+--- Get model
+/workspace/applications/perception/contact_graspnet/pointnet2/utils/tf_util.py:569: UserWarning: `tf.layers.batch_normalization` is deprecated and will be removed in a future version. Please use `tf.keras.layers.BatchNormalization` instead. In particular, `tf.control_dependencies(tf.GraphKeys.UPDATE_OPS)` should not be used (consult the `tf.keras.layers.BatchNormalization` documentation).
+  return tf.compat.v1.layers.batch_normalization(
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/keras/layers/normalization/batch_normalization.py:581: _colocate_with (from tensorflow.python.framework.ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Colocations handled automatically by placer.
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/tensorflow/python/util/deprecation.py:648: calling conv1d (from tensorflow.python.ops.nn_ops) with data_format=NHWC is deprecated and will be removed in a future version.
+Instructions for updating:
+`NHWC` for data_format is deprecated, use `NWC` instead
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/tensorflow/python/util/dispatch.py:1176: calling dropout (from tensorflow.python.ops.nn_ops) with keep_prob is deprecated and will be removed in a future version.
+Instructions for updating:
+Please use `rate` instead of `keep_prob`. Rate should be set to `rate = 1 - keep_prob`.
+('loading ', '/workspace/applications/perception/contact_graspnet/checkpoints/scene_test_2048_bs3_hor_sigma_001/model.ckpt-54054')
+LOADED
+OUTPUT_NODES ['concat_2', 'Sigmoid', 'layer1/GatherPoint', 'GatherNd']
+GRAPH total_nodes=3696 distinct_op_types=53
+CUSTOM_OP_COUNTS {'FarthestPointSample': 3, 'GatherPoint': 3, 'GroupPoint': 15, 'QueryBallPoint': 9, 'ThreeInterpolate': 3, 'ThreeNN': 3}
+CUSTOM_OPS_TOTAL 36 of 3696 nodes (1.0% non-TRT-convertible custom ops)
+TOP_OP_TYPES [('Identity', 722), ('Const', 548), ('AssignVariableOp', 510), ('ReadVariableOp', 502), ('VarHandleOp', 255), ('VarIsInitializedOp', 255), ('Sub', 164), ('Mul', 139), ('AssignSubVariableOp', 74), ('If', 56), ('AddV2', 54), ('TruncatedNormal', 45)]
+WARNING:tensorflow:From /tmp/nx_tftrt_probe.py:78: convert_variables_to_constants (from tensorflow.python.framework.convert_to_constants) is deprecated and will be removed in a future version.
+Instructions for updating:
+This API was designed for TensorFlow v1. See https://www.tensorflow.org/guide/migrate for instructions on how to migrate your code to TensorFlow v2.
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/tensorflow/python/framework/convert_to_constants.py:952: extract_sub_graph (from tensorflow.python.framework.graph_util_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+This API was designed for TensorFlow v1. See https://www.tensorflow.org/guide/migrate for instructions on how to migrate your code to TensorFlow v2.
+FROZEN nodes=912
+TFTRT_CTOR_OK keys=['input_graph_def', 'nodes_denylist', 'precision_mode']

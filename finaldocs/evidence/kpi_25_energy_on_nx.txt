@@ -1,0 +1,31 @@
+KPI 2.5 energy (arm-task energy) — ON-DEVICE parity, canonical dataset
+Captured 2026-06-22 · ssh jetson@192.168.2.140 · naive n=20 + EKF n=10 (local task-energy)
+NOTE: task energy = arm-motion energy; perception/ROS latency EXCLUDED (that's KPI 2.4).
+========================================================================
+================================================================
+ KPI 2.5 ENERGY CHECK — running ON-DEVICE
+================================================================
+ host     : jetson-x
+ arch     : aarch64
+ python   : 3.8.10
+ numpy    : 1.17.4
+ csv      : /home/jetson/energy_check/naive_vs_ekf_timing.csv
+----------------------------------------------------------------
+Parity checks (sim-free energy_ab logic):
+  [PASS] naive_target_offset reproducible (same seed -> same offset)
+  [PASS] naive_target_offset is horizontal (z == 0)
+  [PASS] different attempt -> different offset
+  [PASS] 1 baseline attempt -> ~168.5 J (measured anchor)
+  [PASS] energy scales linearly with time
+  [PASS] pct_reduction(314 vs 209) ~ 33.4%
+----------------------------------------------------------------
+Aggregated task-energy A/B (task-time CSV from Isaac Sim):
+mode/speed     n  succ   att   time_s  energy_J
+naive/fast    20   85%   1.7    13.05       314
+ours/fast     10  100%   1.0     8.69       209
+-> fast: ours vs naive  time -33.4%  energy -33.4%
+----------------------------------------------------------------
+  >>> ENERGY REDUCTION = 33.4%   (KPI 2.5 target: >=30%  -> MET)
+  >>> TIME   REDUCTION = 33.4%
+================================================================
+PARITY: all checks passed — identical math on aarch64 as on x86 desktop.

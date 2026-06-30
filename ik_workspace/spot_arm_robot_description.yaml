@@ -1,0 +1,33 @@
+# Lula / RMPflow robot description for the rai-opensource Spot arm URDF.
+#
+# Minimal config — declares the 7-DOF chain for IK. No collision spheres
+# yet (we'll add them once IK itself is verified). With the URDF's mesh
+# refs being `package://spot_description/...`, Lula falls back to a
+# bare kinematic chain when the meshes can't be resolved — fine for IK
+# since IK only needs joint origins/axes, not visual geometry.
+
+# The 7 controllable arm joints in URDF order. Matches our USD's revolute
+# joints minus the fixed `arm_hr0` reference link.
+cspace:
+  - arm0_arm_sh0
+  - arm0_arm_sh1
+  - arm0_arm_el0
+  - arm0_arm_el1
+  - arm0_arm_wr0
+  - arm0_arm_wr1
+  - arm0_arm_f1x
+
+# Default starting configuration (radians). Roughly the rest pose of our
+# Spot when the arm is fully stowed against the back. Lula uses this as
+# the starting point for IK seeds.
+default_q: [0.0, -3.11, 3.10, 0.0, 0.0, 0.0, 0.0]
+
+# Joint accel + jerk limits for trajectory generation. Conservative.
+# Not used for pure IK position queries — only matters for RMPflow.
+acceleration_limits: [40.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0]
+jerk_limits:        [10000.0, 10000.0, 10000.0, 10000.0, 10000.0, 10000.0, 10000.0]
+
+# Empty collision spheres — disables collision-avoidance in motion gen.
+# We're just doing IK, so spheres aren't needed yet. Add later when we
+# wire RMPflow.
+collision_spheres: []

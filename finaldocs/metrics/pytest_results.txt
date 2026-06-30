@@ -1,0 +1,94 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.0.3, pluggy-1.6.0 -- /home/spot/Desktop/SPOT-ARM-REPOSITORY/.cgn_venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/spot/Desktop/SPOT-ARM-REPOSITORY
+collecting ... collected 22 items / 1 skipped
+
+tests/test_brain.py::test_no_op_outside_lift_or_move PASSED              [  4%]
+tests/test_brain.py::test_no_op_off_throttle_window PASSED               [  9%]
+tests/test_brain.py::test_no_op_before_reset PASSED                      [ 13%]
+tests/test_brain.py::test_runs_on_throttle_window PASSED                 [ 18%]
+tests/test_brain.py::test_abort_latches_silent PASSED                    [ 22%]
+tests/test_brain.py::test_reset_clears_abort_latch PASSED                [ 27%]
+tests/test_brain.py::test_regrasp_requires_lift_phase PASSED             [ 31%]
+tests/test_brain.py::test_regrasp_grace_period PASSED                    [ 36%]
+tests/test_brain_ros_loopback.py::test_lift_observation_yields_ekf_state SKIPPED [ 40%]
+tests/test_decision_logic_2d.py::test_proceed_happy_path PASSED          [ 45%]
+tests/test_decision_logic_2d.py::test_abort_mass_exceeds_limit PASSED    [ 50%]
+tests/test_decision_logic_2d.py::test_abort_stability_too_low PASSED     [ 54%]
+tests/test_decision_logic_2d.py::test_abort_stability_collapsing_fast PASSED [ 59%]
+tests/test_decision_logic_2d.py::test_wait_high_mass_uncertainty PASSED  [ 63%]
+tests/test_decision_logic_2d.py::test_wait_high_stability_uncertainty PASSED [ 68%]
+tests/test_decision_logic_2d.py::test_wait_stability_below_proceed_threshold PASSED [ 72%]
+tests/test_decision_logic_2d.py::test_priority_abort_over_wait PASSED    [ 77%]
+tests/test_ekf_mass_stability.py::test_mass_convergence_static_grasp PASSED [ 81%]
+tests/test_ekf_mass_stability.py::test_stability_collapse_on_slip PASSED [ 86%]
+tests/test_ekf_mass_stability.py::test_alpha_decay_no_observation PASSED [ 90%]
+tests/test_ekf_mass_stability.py::test_initial_state_matches_doc PASSED  [ 95%]
+tests/test_ekf_mass_stability.py::test_mass_estimate_independent_of_tilt_noise FAILED [100%]
+
+=================================== FAILURES ===================================
+_________________ test_mass_estimate_independent_of_tilt_noise _________________
+
+    def test_mass_estimate_independent_of_tilt_noise():
+        """Mass convergence should be robust to tilt observation noise —
+        the torque channel carries the mass signal, the tilt channel is
+        only correlated with stability."""
+        ekf = MassStabilityEKFEstimator()
+        rng = np.random.default_rng(123)
+        for _ in range(100):
+            tau = _synthesise_torque(TRUE_MASS, slip_active=False, rng=rng)
+            # Larger tilt noise — should NOT degrade mass convergence
+            tilt = float(rng.normal(0.0, 0.10))
+            ekf.update(tau, tilt)
+        mass_est, _ = ekf.get_state()
+        # Same tolerance as the convergence test — the synthesis's abs()
+        # introduces a ~10-25 % positive bias regardless of tilt noise.
+>       assert abs(mass_est - TRUE_MASS) / TRUE_MASS < 0.25, (
+            f"mass estimate {mass_est:.4f} should be robust to tilt noise "
+            f"(within 25 % of true {TRUE_MASS})"
+        )
+E       AssertionError: mass estimate 0.1263 should be robust to tilt noise (within 25 % of true 0.1)
+E       assert (0.026319080591201777 / 0.1) < 0.25
+E        +  where 0.026319080591201777 = abs((0.12631908059120178 - 0.1))
+
+tests/test_ekf_mass_stability.py:174: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_ekf_numpy_parity.py:29: dynamax not installed (Jetson host)
+SKIPPED [1] tests/test_brain_ros_loopback.py:98: rclpy not importable. To run: launch via
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=$ISAAC/exts/isaacsim.ros2.bridge/humble/rclpy:$PWD LD_LIBRARY_PATH=$ISAAC/exts/isaacsim.ros2.bridge/humble/lib $ISAAC/python.sh -m pytest tests/test_brain_ros_loopback.py
+=================== 1 failed, 20 passed, 2 skipped in 0.34s ====================
+
+=====================================================================
+VALIDATION NOTE (added by reviewer)
+=====================================================================
+Two runs were captured for KPI 2.2:
+
+RUN A (this file, above) — interpreter: .cgn_venv/bin/python (py3.10),
+  deps at run time: numpy 1.23.5, jax 0.4.30, NO dynamax, pytest 9.0.3.
+  RESULT: 1 failed, 20 passed, 2 skipped.
+  - dynamax absent -> applications.estimation falls back to the NUMPY
+    backend (BACKEND="numpy (dynamax unavailable)").
+  - test_ekf_mass_stability.py imports MassStabilityEKFEstimator from
+    applications.estimation, so it runs against the NUMPY port.
+  - FAIL: test_mass_estimate_independent_of_tilt_noise
+      numpy mass_est=0.1263 (26.3% off true 0.10) vs the 25% tolerance.
+  - test_ekf_numpy_parity.py SKIPPED (pytest.importorskip("dynamax")).
+  - test_brain_ros_loopback.py SKIPPED (rclpy not importable).
+
+RUN B (file: pytest_results_with_dynamax.txt) — same interpreter AFTER
+  `pip install dynamax==1.0.1` (+ chex), numpy pinned back to 1.23.5.
+  RESULT: 26 passed, 1 skipped (ROS loopback only), 0 failed.
+  - dynamax present -> BACKEND="dynamax"; the EKF tests run against the
+    JAX/dynamax filter.
+  - JAX mass_est on the same test = 0.1223 (22.3% off) -> PASS.
+  - ALL 5 numpy<->JAX parity tests in test_ekf_numpy_parity.py PASS.
+
+CONCLUSION: the suite is GREEN (26/27) only when dynamax is installed —
+this matches docs/journal.md line 415 ("26/27 pytest pass, 1 skipped").
+The lone failure in RUN A is a backend-divergence artifact: the numpy
+port lands 26.3% off on one tilt-noise test vs the 25% hard tolerance,
+just over the line. Both backends are DECISION-equivalent (the parity
+tests assert that and pass); the "~1e-4 bit-equivalent" claim in
+applications/estimation/__init__.py is OVERSTATED (measured divergence
+~3-12% on the mass estimate).

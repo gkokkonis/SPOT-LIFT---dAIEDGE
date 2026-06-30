@@ -1,0 +1,49 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-9.0.3, pluggy-1.6.0 -- /home/spot/Desktop/SPOT-ARM-REPOSITORY/.cgn_venv/bin/python
+rootdir: /home/spot/Desktop/SPOT-ARM-REPOSITORY
+plugins: anyio-4.13.0, jaxtyping-0.3.7
+collecting ... collected 27 items
+
+tests/test_brain.py::test_no_op_outside_lift_or_move PASSED              [  3%]
+tests/test_brain.py::test_no_op_off_throttle_window PASSED               [  7%]
+tests/test_brain.py::test_no_op_before_reset PASSED                      [ 11%]
+tests/test_brain.py::test_runs_on_throttle_window PASSED                 [ 14%]
+tests/test_brain.py::test_abort_latches_silent PASSED                    [ 18%]
+tests/test_brain.py::test_reset_clears_abort_latch PASSED                [ 22%]
+tests/test_brain.py::test_regrasp_requires_lift_phase PASSED             [ 25%]
+tests/test_brain.py::test_regrasp_grace_period PASSED                    [ 29%]
+tests/test_brain_ros_loopback.py::test_lift_observation_yields_ekf_state SKIPPED [ 33%]
+tests/test_decision_logic_2d.py::test_proceed_happy_path PASSED          [ 37%]
+tests/test_decision_logic_2d.py::test_abort_mass_exceeds_limit PASSED    [ 40%]
+tests/test_decision_logic_2d.py::test_abort_stability_too_low PASSED     [ 44%]
+tests/test_decision_logic_2d.py::test_abort_stability_collapsing_fast PASSED [ 48%]
+tests/test_decision_logic_2d.py::test_wait_high_mass_uncertainty PASSED  [ 51%]
+tests/test_decision_logic_2d.py::test_wait_high_stability_uncertainty PASSED [ 55%]
+tests/test_decision_logic_2d.py::test_wait_stability_below_proceed_threshold PASSED [ 59%]
+tests/test_decision_logic_2d.py::test_priority_abort_over_wait PASSED    [ 62%]
+tests/test_ekf_mass_stability.py::test_mass_convergence_static_grasp PASSED [ 66%]
+tests/test_ekf_mass_stability.py::test_stability_collapse_on_slip PASSED [ 70%]
+tests/test_ekf_mass_stability.py::test_alpha_decay_no_observation PASSED [ 74%]
+tests/test_ekf_mass_stability.py::test_initial_state_matches_doc PASSED  [ 77%]
+tests/test_ekf_mass_stability.py::test_mass_estimate_independent_of_tilt_noise PASSED [ 81%]
+tests/test_ekf_numpy_parity.py::test_1d_numpy_converges_near_true_mass PASSED [ 85%]
+tests/test_ekf_numpy_parity.py::test_1d_decision_labels_match_after_warmup PASSED [ 88%]
+tests/test_ekf_numpy_parity.py::test_2d_numpy_converges_near_true_mass_stable_grasp PASSED [ 92%]
+tests/test_ekf_numpy_parity.py::test_2d_aborts_on_aggressive_slip PASSED [ 96%]
+tests/test_ekf_numpy_parity.py::test_backend_selection_via_env PASSED    [100%]
+
+=============================== warnings summary ===============================
+.cgn_venv/lib/python3.10/site-packages/tensorflow/__init__.py:29
+  /home/spot/Desktop/SPOT-ARM-REPOSITORY/.cgn_venv/lib/python3.10/site-packages/tensorflow/__init__.py:29: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+    import distutils as _distutils
+
+.cgn_venv/lib/python3.10/site-packages/tensorflow/lite/python/util.py:52
+.cgn_venv/lib/python3.10/site-packages/tensorflow/lite/python/util.py:52
+  /home/spot/Desktop/SPOT-ARM-REPOSITORY/.cgn_venv/lib/python3.10/site-packages/tensorflow/lite/python/util.py:52: DeprecationWarning: jax.xla_computation is deprecated. Please use the AOT APIs.
+    from jax import xla_computation as _xla_computation
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_brain_ros_loopback.py:98: rclpy not importable. To run: launch via
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=$ISAAC/exts/isaacsim.ros2.bridge/humble/rclpy:$PWD LD_LIBRARY_PATH=$ISAAC/exts/isaacsim.ros2.bridge/humble/lib $ISAAC/python.sh -m pytest tests/test_brain_ros_loopback.py
+============= 26 passed, 1 skipped, 3 warnings in 81.01s (0:01:21) =============

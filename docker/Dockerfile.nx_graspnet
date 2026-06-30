@@ -1,0 +1,103 @@
+# Contact-GraspNet container for the Jetson Xavier NX.
+#
+# Layers TF 2.12 (NVIDIA aarch64 wheel for JP 5.1) + Contact-GraspNet
+# Python deps on top of the same dustynv ROS Humble base used by the
+# brain container, so both sit on identical Python 3.8 / glibc / aarch64.
+#
+# The container does NOT compile the PointNet++ tf_ops at build time —
+# those are compiled in a separate step (scripts/nx_compile_pointnet2_ops.sh)
+# running inside the container so we can see the compile logs and iterate
+# without re-running the heavy `pip install tensorflow` layer.
+#
+# Build:
+#   bash scripts/nx_build_graspnet.sh
+#
+# Run (after build + compile):
+#   bash scripts/nx_run_graspnet.sh
+
+FROM dustynv/ros:humble-ros-base-l4t-r35.3.1
+
+# The dustynv ROS base ships nvcc, gcc/g++, python3-dev — we don't need
+# to add tooling. We DO need libhdf5-dev: TF 2.12 pulls in h5py>=2.9 as a
+# transitive dep, and there's no aarch64 cp38 wheel of h5py 3.11 on PyPI,
+# so pip falls back to compiling from source which needs HDF5 headers.
+#
+# Trick: the base image's /etc/apt/sources.list.d/ros2.list points at a
+# ROS index whose GPG key has expired (2-year-old image), so any
+# `apt-get update` against it fails the whole update. Drop that file
+# first; the main /etc/apt/sources.list (ports.ubuntu.com focal) is
+# fine and has libhdf5-dev.
+RUN rm -f /etc/apt/sources.list.d/ros2.list \
+    && apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libhdf5-dev \
+        pkg-config \
+        python3-opencv \
+    && rm -rf /var/lib/apt/lists/*
+
+# TensorFlow 2.12 aarch64 GPU wheel from NVIDIA's pip index for JetPack 5.1.x.
+# This wheel (tensorflow==2.12.0+nv23.06) is built against CUDA 11.4 / cuDNN 8.6
+# matching what JP 5.1.5 ships on the device. The headers it installs are
+# what nvcc will see when the compile script reads tf.sysconfig.get_compile_flags().
+#
+# We pin the wheel filename rather than relying on the pip resolver because
+# the index doesn't expose proper version metadata, and other 2.12.x tags
+# (nv23.04, nv23.05) have known regressions on R35.6.
+RUN python3 -m pip install --no-cache-dir --upgrade pip \
+    && python3 -m pip install --no-cache-dir \
+        --extra-index-url https://developer.download.nvidia.com/compute/redist/jp/v512 \
+        "tensorflow==2.12.0+nv23.06"
+
+# Contact-GraspNet Python deps. Pinned where the upstream repo has known
+# upper bounds; the rest follow the wrapper's import list.
+#
+# PyYAML deliberately omitted: the base image ships PyYAML 5.3.1 via
+# Ubuntu's distutils, which pip can't cleanly uninstall ("Cannot uninstall
+# PyYAML 5.3.1: distutils installed project"). Contact-GraspNet's
+# config_utils.load_config() works fine with PyYAML 5.x — no need for 6.x.
+# Same approach for numpy: TF 2.12 already pulled a compatible range,
+# leave alone.
+RUN python3 -m pip install --no-cache-dir \
+        "scipy>=1.10" \
+        "tqdm" \
+        "transforms3d" \
+        "trimesh>=3.21" \
+        "jetson-stats>=4.3" \
+        "pillow>=9.0" \
+        "imageio>=2.9" \
+        "networkx>=2.5" \
+        "rtree>=1.0" \
+        "pyrender==0.1.45" \
+        "pyglet<2.0" \
+        "pyopengl==3.1.0" \
+        "freetype-py==2.2.0"
+# Notes on the dep selection:
+# * python3-opencv (system apt) instead of opencv-python-headless (pip).
+#   opencv-python-headless wheels for aarch64 cp38 either have a broken
+#   gapi submodule (4.6+) or hardcode-link missing ffmpeg .so files
+#   (4.5.x). The Ubuntu 20.04 python3-opencv package is stable and links
+#   against the system ffmpeg already in the base image.
+# * pyrender + pyglet/pyopengl/freetype-py are transitively imported by
+#   contact_grasp_estimator → tf_train_ops → data → mesh_utils (off-screen
+#   viz path). Even though we never call it at inference, the module-load
+#   import chain pulls them in. pyglet pinned <2.0 because pyrender 0.1.x
+#   uses the 1.x API.
+
+# Working directory is bind-mounted from the host repo; same pattern as the
+# brain container. `dev_sync.sh` from the desktop drops code here on save.
+WORKDIR /workspace
+
+# Sensible defaults for the perception process. Match the brain container so
+# CycloneDDS finds the same domain + RMW.
+ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
+    ROS_DOMAIN_ID=42 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace \
+    TF_FORCE_GPU_ALLOW_GROWTH=true \
+    TF_CPP_MIN_LOG_LEVEL=2 \
+    LD_PRELOAD=/lib/aarch64-linux-gnu/libgomp.so.1:/lib/aarch64-linux-gnu/libGLdispatch.so.0
+
+# Default entrypoint: source ROS, then exec the graspnet ROS node. Override
+# with `--entrypoint /bin/bash` for interactive debugging or to run the
+# compile script.
+ENTRYPOINT ["/bin/bash", "-c", "source /opt/ros/humble/install/setup.bash && exec python3 /workspace/applications/ros2/graspnet_node.py \"$@\"", "--"]

@@ -1,0 +1,146 @@
+LOAD_BEGIN 1780431247.5113127
+[tf_vram_guard] fp16=False xla=False (GRASPNET_FP16=set, GRASPNET_XLA=set to toggle)
+[GraspInfer] Loading Contact-GraspNet (TF 2.12 / TF1 Session API)...
+/workspace/applications/perception/contact_graspnet/pointnet2/tf_ops/sampling
+--- Get model
+/workspace/applications/perception/contact_graspnet/pointnet2/utils/tf_util.py:569: UserWarning: `tf.layers.batch_normalization` is deprecated and will be removed in a future version. Please use `tf.keras.layers.BatchNormalization` instead. In particular, `tf.control_dependencies(tf.GraphKeys.UPDATE_OPS)` should not be used (consult the `tf.keras.layers.BatchNormalization` documentation).
+  return tf.compat.v1.layers.batch_normalization(
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/keras/layers/normalization/batch_normalization.py:581: _colocate_with (from tensorflow.python.framework.ops) is deprecated and will be removed in a future version.
+Instructions for updating:
+Colocations handled automatically by placer.
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/tensorflow/python/util/deprecation.py:648: calling conv1d (from tensorflow.python.ops.nn_ops) with data_format=NHWC is deprecated and will be removed in a future version.
+Instructions for updating:
+`NHWC` for data_format is deprecated, use `NWC` instead
+WARNING:tensorflow:From /usr/local/lib/python3.8/dist-packages/tensorflow/python/util/dispatch.py:1176: calling dropout (from tensorflow.python.ops.nn_ops) with keep_prob is deprecated and will be removed in a future version.
+Instructions for updating:
+Please use `rate` instead of `keep_prob`. Rate should be set to `rate = 1 - keep_prob`.
+('loading ', '/workspace/applications/perception/contact_graspnet/checkpoints/scene_test_2048_bs3_hor_sigma_001/model.ckpt-54054')
+[GraspInfer] Weights loaded. Ready for inference.
+LOAD_READY 1780431286.711 load_s=23.8
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 70 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.434 → 0.281)
+INFER_WINDOW_START 1780431303.861
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 70 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.434 → 0.281)
+INFER 0 1780431304.395 ms=533.2
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 34 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.349 → 0.274)
+INFER 1 1780431304.922 ms=527.0
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 77 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.443 → 0.360)
+INFER 2 1780431305.466 ms=543.9
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 55 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.354 → 0.290)
+INFER 3 1780431305.993 ms=526.9
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 43 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.417 → 0.288)
+INFER 4 1780431306.530 ms=537.3
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 75 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.384 → 0.300)
+INFER 5 1780431307.171 ms=640.6
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 68 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.386 → 0.334)
+INFER 6 1780431307.717 ms=545.6
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 76 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.335 → 0.301)
+INFER 7 1780431308.260 ms=543.8
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 57 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.384 → 0.281)
+INFER 8 1780431308.786 ms=525.1
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 84 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.438 → 0.388)
+INFER 9 1780431309.342 ms=555.2
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 47 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.351 → 0.291)
+INFER 10 1780431309.866 ms=524.6
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 61 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.518 → 0.330)
+INFER 11 1780431310.417 ms=547.5
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 55 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.412 → 0.293)
+INFER 12 1780431310.935 ms=518.3
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 49 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.452 → 0.305)
+INFER 13 1780431311.475 ms=539.7
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 56 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.434 → 0.289)
+INFER 14 1780431312.002 ms=526.1
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 65 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.394 → 0.284)
+INFER 15 1780431312.548 ms=546.1
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 75 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.421 → 0.336)
+INFER 16 1780431313.070 ms=522.4
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 56 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.468 → 0.285)
+INFER 17 1780431313.587 ms=516.3
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 62 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.372 → 0.312)
+INFER 18 1780431314.109 ms=521.7
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 63 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.500 → 0.322)
+INFER 19 1780431314.629 ms=520.3
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 70 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.377 → 0.314)
+INFER 20 1780431315.151 ms=521.9
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 63 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.340 → 0.307)
+INFER 21 1780431315.671 ms=519.5
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 50 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.555 → 0.361)
+INFER 22 1780431316.186 ms=514.8
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 37 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.366 → 0.286)
+INFER 23 1780431316.708 ms=521.9
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 58 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.461 → 0.281)
+INFER 24 1780431317.230 ms=521.8
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 70 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.414 → 0.365)
+INFER 25 1780431317.751 ms=520.8
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 58 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.331 → 0.268)
+INFER 26 1780431318.273 ms=522.3
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 45 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.375 → 0.301)
+INFER 27 1780431318.799 ms=525.5
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 79 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.387 → 0.314)
+INFER 28 1780431319.315 ms=516.1
+[GraspInfer] Running top-5 inference on 2048-point cloud...
+Generated 49 grasps
+[GraspInfer] Returning 5/5 candidates (top score 0.291 → 0.250)
+INFER 29 1780431319.831 ms=515.5
+INFER_WINDOW_END 1780431319.831
+INFER_STATS n=30 mean_ms=532.1 median_ms=524.8 min_ms=514.8 max_ms=640.6
+LOAD_DONE 1780431319.8393683

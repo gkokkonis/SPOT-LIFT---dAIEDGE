@@ -1,0 +1,52 @@
+# Brain container for the Jetson NX.
+#
+# Layered on top of dustynv's ROS Humble base image (Python 3.8, ROS Humble,
+# rclpy, std_msgs) — adds only what the brain needs that the base doesn't:
+# numpy 1.24+ (for the EKF port) and a couple of small Python utilities.
+#
+# JAX/dynamax are NOT installed here — aarch64 wheels for Python 3.8 don't
+# exist, and our `applications/estimation/__init__.py` auto-falls-back to
+# the numpy port (`MassEKFEstimatorNumpy`, `MassStabilityEKFEstimatorNumpy`)
+# when JAX is unavailable. Same Brain class, same Protocol, same decisions.
+#
+# Build:
+#   docker build -t spot_brain:latest -f docker/Dockerfile.nx_brain .
+#
+# Run:
+#   docker run --rm -it --network host \
+#       -v /home/jetson/SPOT-ARM-REPOSITORY:/workspace:ro \
+#       -e RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
+#       -e ROS_DOMAIN_ID=42 \
+#       -e CYCLONEDDS_URI=file:///workspace/config/cyclonedds.xml \
+#       spot_brain:latest
+
+FROM dustynv/ros:humble-ros-base-l4t-r35.3.1
+
+# Note: `librmw_cyclonedds_cpp.so` is already present in the base image
+# under /opt/ros/humble/install/lib, so no apt install needed. (The
+# 2-year-old image's ROS apt key has expired anyway — skipping apt
+# avoids the GPG fight.)
+
+# Brain Python deps — keep the list deliberately tiny. numpy is already
+# in the base image; this just ensures version >=1.24. `jetson-stats`
+# is needed by `kpi_logger_node.py` for SoC power sampling (talks to
+# /run/jtop.sock mounted from the host).
+RUN python3 -m pip install --no-cache-dir --upgrade \
+        "numpy>=1.24" \
+        "jetson-stats>=4.3"
+
+# Working directory is a bind mount from the host repo. Code lives there,
+# so a `dev_sync.sh` push from the desktop reflects instantly without
+# rebuilding the image.
+WORKDIR /workspace
+
+# Sensible defaults for the brain process. Override with `-e` on `docker run`.
+ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
+    ROS_DOMAIN_ID=42 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace
+
+# Source the ROS env so rclpy + std_msgs resolve, then exec the brain.
+# `exec` is important — SIGTERM from `docker stop` propagates correctly
+# and the brain_node's signal handler can shut rclpy down cleanly.
+ENTRYPOINT ["/bin/bash", "-c", "source /opt/ros/humble/install/setup.bash && exec python3 /workspace/applications/ros2/brain_node.py \"$@\"", "--"]

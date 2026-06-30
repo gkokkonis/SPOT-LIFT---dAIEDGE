@@ -1,0 +1,20 @@
+# SPOT-LIFT — host tooling + analysis environment (desktop, Python 3.10)
+#
+# This pins ONE of the project's three environments: the host-side Python used
+# for the KPI analysis (energy A/B, statistics) and for building the figures,
+# decks and reports. It is fully pip-reproducible on a normal x86 machine.
+#
+# The other two environments are documented in README.md and are NOT pip deps:
+#   - Simulation runtime: NVIDIA Isaac Sim 5.1 (its own bundled Python; external).
+#   - Jetson Orin NX nodes: two containers with deps pinned in docker/Dockerfile.*
+#
+# Install:
+#   python3.10 -m venv venv
+#   ./venv/bin/pip install -r requirements.txt
+
+numpy==2.2.6          # EKF / energy-A/B numerics + figure data
+matplotlib==3.10.8    # KPI figures (energy bar, convergence)
+pillow==12.2.0        # image handling for the deck builders
+python-pptx==1.0.2    # builds the committee deck (tools/build_v6_pptx.py)
+python-docx==1.2.0    # builds the EN/EL analysis docs (tools/build_v6_docx.py)
+lxml==6.1.0           # python-pptx/-docx XML backend (pinned for reproducibility)

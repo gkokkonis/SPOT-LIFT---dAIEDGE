@@ -1,0 +1,5 @@
+batch,device,n_cycles,mean_energy_J_all,mean_power_W_all,n_steady_lt36s,mean_energy_J_steady,mean_power_W_steady,cycles_label_not_PROCEED,source_csv
+EKF_clean,jetson_xavier_nx,6,172.33,4.846,5,168.48,4.857,0,kpi_ablation_ekf_clean.csv
+EKF_slip,jetson_xavier_nx,5,169.09,4.857,5,169.09,4.857,0,kpi_ablation_ekf_slip.csv
+naive_clean,jetson_xavier_nx,6,178.24,4.841,5,167.29,4.826,0,kpi_ablation_naive_clean.csv
+naive_slip,jetson_xavier_nx,6,175.30,4.765,5,165.96,4.766,0,kpi_ablation_naive_slip.csv

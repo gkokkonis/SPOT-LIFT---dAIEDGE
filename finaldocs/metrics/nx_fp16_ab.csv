@@ -1,0 +1,3 @@
+device,precision,n,mean_ms,median_ms,p95_ms,min_ms,max_ms,vmhwm_kb,vmhwm_mb,peak_board_ram_mb,max_gr3d_pct,candidates_first,measured_iso,notes
+jetson_xavier_nx,fp32,25,455.4,454.3,461.3,450.1,467.9,3819544,3730,8121,99,5,2026-06-03,GRASPNET_FP16=0; in-container docker exec; idle node (uncontended); synthetic 2048-pt cube cloud
+jetson_xavier_nx,fp16,25,382.4,381.9,400.9,369.7,402.3,2600820,2540,7855,99,5,2026-06-03,GRASPNET_FP16=1; TF auto-mixed-precision graph rewrite; same cloud/seed; candidates identical (5/5)

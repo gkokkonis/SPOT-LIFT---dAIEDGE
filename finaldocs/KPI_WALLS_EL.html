@@ -1,0 +1,108 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><title>KPI Walls — dAIEDGE Milestone 2.1</title><style>@page{size:A4;margin:1.7cm}body{font-family:'DejaVu Sans','Liberation Sans',sans-serif;font-size:10.5pt;line-height:1.45;color:#1a1a1a}h1{font-size:19pt;border-bottom:2px solid #333;padding-bottom:4px;margin-top:0}h2{font-size:14pt;margin-top:1.3em;border-bottom:1px solid #bbb;padding-bottom:2px}h3{font-size:11.5pt;margin-top:1em}table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:9.3pt}th,td{border:1px solid #999;padding:4px 7px;text-align:left;vertical-align:top}th{background:#eee}code{font-family:'DejaVu Sans Mono',monospace;background:#eee;padding:1px 3px;border-radius:3px;font-size:9pt}pre{background:#f5f5f5;border:1px solid #ddd;padding:8px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #bbb;margin:.6em 0;padding:.3em 0 .3em 1em;color:#444;background:#fafafa}hr{border:none;border-top:1px solid #ccc;margin:1.3em 0}li{margin:.2em 0}a{color:#1a5fb4}</style></head><body><h1>KPI Walls — Αναλυτική Εξήγηση Εμποδίων (dAIEDGE Milestone 2.1)</h1>
+<p><strong>Ημερομηνία:</strong> 2026-06-03 <strong>Σκοπός:</strong> αναλυτική, υπερασπίσιμη εξήγηση κάθε τεχνικού «τοίχου» ανά KPI — για τη συζήτηση με τον call owner / την επιτροπή και για το writeup της πτυχιακής. <strong>Πηγή αριθμών:</strong> <code>finaldocs/STATUS.md</code> + <code>finaldocs/goals/</code> (επίσημες KPI defs).</p>
+<blockquote><strong>Σημείωση:</strong> τα <strong>KPI 2.2 και 2.6 ΔΕΝ είναι τεχνικοί τοίχοι</strong> — το 2.2 είναι θέμα ονόματος/by-design (UKF vs EKF, synthetic torque σε sim, re-grasp action gated), το 2.6 απλώς <strong>εκκρεμεί</strong> (packaging/release). Οι πραγματικοί τοίχοι είναι οι παρακάτω πέντε.</blockquote>
+<hr>
+<h2>Τοίχος 1 — GraspNet domain gap (KPI 2.1)</h2>
+<p><strong>Πώς εκπαιδεύτηκε:</strong> το Contact-GraspNet εκπαιδεύτηκε σε συνθετικά <strong>table-top</strong> δεδομένα (τύπου ACRONYM) — αντικείμενα πάνω σε <strong>επίπεδη επιφάνεια-τραπέζι</strong>, ιδωμένα από depth camera σε <strong>συγκεκριμένο εύρος οπτικών γωνιών/αποστάσεων</strong>. Παίρνει <strong>point cloud</strong>, ένα <strong>PointNet++</strong> backbone βγάζει features, και προβλέπει 6-DoF grasps με βάση τοπική γεωμετρία γύρω από σημεία επαφής.</p>
+<p><strong>Ποιες υποθέσεις σπάνε στη δική μας σκηνή — όχι μία, τέσσερις:</strong></p>
+<ol start="1">
+<li><strong>Support-plane assumption.</strong> Το pipeline περιμένει να αφαιρέσει ένα <strong>τραπέζι</strong> και να βρει αντικείμενα <em>πάνω</em> του. Στο <strong>πάτωμα</strong>, το support plane έχει διαφορετική έκταση/ύψος σε σχέση με την κάμερα → το preprocessing μπερδεύεται.</li>
+</ol>
+<ol start="2">
+<li><strong>Camera extrinsics (co-equal παράγοντας — όχι μόνο το ύψος).</strong> Το δίκτυο είδε αντικείμενα από <strong>συγκεκριμένη γωνία + απόσταση + ύψος κάμερας</strong> σε σχέση με το τραπέζι. Η <strong>πυκνότητα του point cloud, το φαινόμενο μέγεθος του αντικειμένου, ποιες έδρες του φαίνονται</strong> — όλα εξαρτώνται από τη γεωμετρία camera→scene. Αν η κάμερά μας είναι σε άλλη γωνία/ύψος/απόσταση από το training, το input είναι <strong>out-of-distribution</strong> → οι προβλέψεις βγαίνουν συστηματικά στραβές (το 14–30 cm σφάλμα). <strong>Άρα η γωνία/πόζα της κάμερας πρέπει να μοιάζει μ&#x27; αυτή του training — όχι μόνο να ανέβει ο κύβος.</strong></li>
+</ol>
+<ol start="3">
+<li><strong>Point density / occlusion.</strong> Εκπαιδεύτηκε σε depth από συγκεκριμένα sensor models σε συγκεκριμένες αποστάσεις. Αν ο κύβος είναι μακριά/μικρός στο frame → λίγα σημεία πέφτουν πάνω του → φτωχά features → φτωχό grasp.</li>
+</ol>
+<ol start="4">
+<li><strong>Scale / context.</strong> Εκπαιδεύτηκε σε καθημερινά αντικείμενα μέσα σε clutter· ένας μόνος μικρός κύβος σε άδειο πάτωμα είναι άλλο context (άλλη κλίμακα σε σχέση με τη σκηνή).</li>
+</ol>
+<p><strong>Συμπέρασμα:</strong> το «βάλ&#x27; το σε τραπέζι» λύνει το #1 και <em>μερικώς</em> το #2 — <strong>μόνο αν ταιριάξεις ΚΑΙ τη γεωμετρία κάμερας</strong>. Το σωστό framing είναι <strong>distribution matching</strong>: κάνε τη σκηνή deployment να μοιάζει στη σκηνή training σε <strong>όλους</strong> τους άξονες — επιφάνεια στήριξης + camera extrinsics (γωνία/ύψος/απόσταση) + κλίμακα + πυκνότητα σημείων. Αν ταιριάξεις μόνο το ύψος αλλά κρατήσεις περίεργη γωνία κάμερας → μένει στραβό.</p>
+<p><strong>Κατηγορία:</strong> engineering / domain-shift — <strong>αντιμετωπίσιμο</strong> (distribution matching).</p>
+<hr>
+<h2>Τοίχος 2 — Το 93% του χρόνου σε custom ops (KPI 2.5, latency)</h2>
+<p><strong>Τι είναι αυτές οι ops.</strong> Το PointNet++ δουλεύει ιεραρχικά πάνω σε σύνολα σημείων. Οι core πράξεις του:</p>
+<ul>
+<li><strong>Farthest Point Sampling (FPS):</strong> διαλέγει επαναληπτικά το σημείο που απέχει πιο πολύ από τα ήδη διαλεγμένα. Είναι <strong>σειριακό, data-dependent</strong> (κάθε επιλογή εξαρτάται από όλες τις προηγούμενες) → δύσκολα παραλληλοποιείται.</li>
+<li><strong>Ball query / grouping:</strong> για κάθε κέντρο, βρες τους γείτονες μέσα σε ακτίνα → <strong>neighbor search με irregular memory access</strong> (gather/scatter), όχι πυκνός πολλαπλασιασμός πινάκων.</li>
+</ul>
+<p><strong>Γιατί FP16/TensorRT ΔΕΝ τις πιάνουν.</strong> Τα εργαλεία επιτάχυνσης επιταχύνουν <strong>πυκνές, κανονικές πράξεις</strong> — convolutions, matrix multiplies — που τρέχουν στα <strong>tensor cores</strong>. Το FP16 βοηθάει γιατί τα tensor cores κάνουν half-precision matmul γρήγορα. Αλλά οι FPS/ball-query είναι <strong>memory-latency-bound</strong> (περιμένουν τη μνήμη, όχι την αριθμητική) με <strong>irregular access + data-dependent control flow</strong>:</p>
+<ul>
+<li>Το TensorRT <strong>δεν έχει έτοιμες optimized υλοποιήσεις</strong> γι&#x27; αυτές → ή τις αφήνει ως έχουν, ή απαιτεί <strong>custom plugin</strong>.</li>
+<li>Το FP16 <strong>δεν βοηθάει</strong> όταν το bottleneck είναι η ακανόνιστη πρόσβαση μνήμης, όχι τα FLOPs — το να κόψεις στη μέση την ακρίβεια της αριθμητικής δεν επιταχύνει ένα gather.</li>
+</ul>
+<p><strong>Αποτέλεσμα:</strong> το πυκνό MLP κομμάτι (~7%) παίρνει επιτάχυνση· το FPS/ball-query/grouping (~93%) όχι → μικρό συνολικό κέρδος, <strong>μακριά από 2×</strong>.</p>
+<blockquote>Σε μία πρόταση: <em>«το 93% του χρόνου είναι σε point-cloud πράξεις που είναι ακανόνιστες προσβάσεις μνήμης, όχι πυκνή γραμμική άλγεβρα — και οι accelerators επιταχύνουν μόνο πυκνή γραμμική άλγεβρα».</em></blockquote>
+<p><strong>Κατηγορία:</strong> <strong>δομικός</strong> — σπάει μόνο με custom CUDA/TensorRT plugins (εβδομάδες, αβέβαιο) ή αλλαγή σε ελαφρύτερο μοντέλο.</p>
+<hr>
+<h2>Τοίχος 3 — Η ενέργεια είναι overhead-bound (KPI 2.5, energy)</h2>
+<p><strong>Μοντέλο ενέργειας:</strong> Ενέργεια/κύκλο ≈ (<strong>σταθερή ισχύς</strong> × χρόνος) + (<strong>δυναμική ισχύς υπολογισμού</strong> × χρόνος).</p>
+<ul>
+<li>Στο NX, η <strong>σταθερή/idle ισχύς</strong> (SoC αναμμένο, memory refresh, always-on subsystems, πλακέτα) είναι ~<strong>4.8 W</strong> — πληρώνεται <strong>ανεξάρτητα</strong> από το πόσο γρήγορα τρέχει ο υπολογισμός.</li>
+<li>Η δυναμική ισχύς (η GPU να δουλεύει) είναι <strong>μικρότερη προσθήκη</strong> πάνω σ&#x27; αυτό.</li>
+</ul>
+<p><strong>Γιατί ο τοίχος:</strong> αφού (α) ο χρόνος inference δεν μικραίνει πολύ (Τοίχος 2) και (β) η σταθερή ισχύς κυριαρχεί και τρέχει σε <strong>όλο</strong> τον κύκλο grasp (sensing + ROS transport + κίνηση βραχίονα, όχι μόνο compute), το να επιταχύνεις τον υπολογισμό <strong>σχεδόν δεν αλλάζει</strong> τη συνολική ενέργεια. Είναι <strong>Amdahl για ενέργεια</strong>: βελτιστοποιείς ένα μικρό κλάσμα του συνόλου. Για −30% θα χρειαζόσουν ή δραματικά μικρότερο χρόνο (μπλοκαρισμένο από τον Τοίχο 2), ή μείωση της σταθερής ισχύος (δεν γίνεται — είναι η πλακέτα), ή τη διαδρομή «λιγότερα αποτυχημένα lifts» (EKF recovery) — που μετρήθηκε μόνο <strong>~3.4%</strong>.</p>
+<p><strong>Κατηγορία:</strong> <strong>δομικός</strong> (overhead-bound).</p>
+<hr>
+<h2>Τοίχος 4 — TensorRT hardware/version-coupled (KPI 2.4)</h2>
+<ul>
+<li><strong>Desktop:</strong> η GPU (RTX 5080, Blackwell — πολύ νέα) + η εγκατεστημένη έκδοση TensorRT ήταν <strong>ασύμβατες</strong> — το TF-TRT δεν στόχευε καν αυτό το GPU/driver combo (νέα αρχιτεκτονική, η TRT/bridge δεν την υποστήριζε). Δεν έτρεχε καν.</li>
+<li><strong>Jetson Xavier:</strong> το JetPack φέρνει <strong>matched</strong> CUDA/TensorRT/cuDNN stack για το compute capability του Xavier (<strong>sm_72</strong>) → εκεί το TensorRT <strong>είναι συμβατό</strong>, αλλά είναι παλιότερο/σταθερό stack, και το να τρέξει το TF μοντέλο μέσα του είναι δικιά του άσκηση version-matching.</li>
+<li><strong>Το custom-plugin κομμάτι:</strong> το build των TRT plugins για τις PointNet++ ops στο Xavier σκοντάφτει σε <strong>sm_72 compilation + <code>_GLIBCXX</code> ABI</strong> mismatches (το C++ standard-library ABI των prebuilt TRT/CUDA libs vs αυτό που compilάρεις το plugin σου). Διαβόητο, δύστροπο build πρόβλημα.</li>
+</ul>
+<blockquote>Σε μία πρόταση: <em>«το εργαλείο επιτάχυνσης είναι στενά δεμένο με συγκεκριμένο GPU compute capability + CUDA/driver έκδοση· τα δύο μας μηχανήματα είναι στα δύο άκρα (desktop πολύ νέο, Xavier παλιό-σταθερό), οπότε κανένα δεν έδωσε καθαρό δρόμο, και ο custom δρόμος κλειδώνει σε C++ ABI build issues».</em></blockquote>
+<p><strong>Κατηγορία:</strong> engineering / environmental — <strong>αντιμετωπίσιμο</strong> για TF-TRT (1–3 μέρες, timeboxed)· το custom-plugin κομμάτι είναι το δύσκολο/εβδομάδων.</p>
+<hr>
+<h2>Τοίχος 5 — NX flaky connection (KPI 2.3)</h2>
+<ul>
+<li><strong>Το pattern:</strong> ~<strong>87% ICMP packet loss</strong> <strong>αλλά</strong> το SSH (κυρίως) δουλεύει → αυτό <strong>δεν</strong> σημαίνει νεκρό link. Πιθανότατα ασθενές/φορτωμένο WiFi, ή aggressive power-management στο WiFi adapter, ή το ICMP rate-limited/deprioritized. Το <strong>SSH (TCP) επιβιώνει με retransmits</strong> εκεί που το <strong>ICMP (best-effort, χωρίς retransmit) πέφτει</strong>.</li>
+<li><strong>Συνέπεια:</strong> δεν μπορείς να χρησιμοποιήσεις το ping ως liveness probe (false negatives)· τα transfers κολλάνε/χρειάζονται retries. Άρα το <strong>iteration loop</strong> (deploy → run → pull logs) είναι αργό κι αναξιόπιστο.</li>
+</ul>
+<p><strong>Κατηγορία:</strong> <strong>περιβαλλοντικό</strong> (δίκτυο) — όχι λάθος του pipeline· workaround με SSH retries + κρίνε liveness από SSH, όχι ping.</p>
+<hr>
+<h2>Πώς να τα χρησιμοποιήσεις (soft vs structural)</h2>
+<table><thead><tr><th>Τοίχος</th><th>KPI</th><th>Κατηγορία</th><th>Αντιμετώπιση</th></tr></thead><tbody>
+<tr><td>1. GraspNet domain gap</td><td>2.1</td><td>engineering</td><td>distribution matching (τραπέζι <strong>+ camera extrinsics</strong>)</td></tr>
+<tr><td>2. 93% custom ops</td><td>2.5 latency</td><td><strong>δομικός</strong></td><td>custom plugins (εβδομάδες) ή ελαφρύ μοντέλο</td></tr>
+<tr><td>3. Energy overhead</td><td>2.5 energy</td><td><strong>δομικός</strong></td><td>δεν λύνεται φθηνά (η ισχύς είναι της πλακέτας)</td></tr>
+<tr><td>4. TensorRT version/ABI</td><td>2.4</td><td>engineering</td><td>TF-TRT timeboxed· custom plugins = δύσκολο</td></tr>
+<tr><td>5. NX flaky link</td><td>2.3</td><td>environmental</td><td>SSH retries, liveness από SSH όχι ping</td></tr>
+</tbody></table>
+<ul>
+<li>Οι Τοίχοι <strong>1, 4, 5</strong> είναι engineering/environmental — αντιμετωπίσιμοι με χρόνο/ρύθμιση.</li>
+<li>Οι Τοίχοι <strong>2 &amp; 3</strong> είναι <strong>θεμελιώδεις στο μοντέλο</strong> (custom-op-bound latency, overhead-bound energy). Εκεί ζητάς ρητά αν δέχονται <strong>τεκμηριωμένο μερικό</strong>, γιατί το να τους σπάσεις θέλει είτε εβδομάδες custom CUDA/TensorRT engineering είτε αλλαγή μοντέλου.</li>
+</ul>
+<p><strong>Ερώτηση-κλειδί προς τον call owner:</strong> <em>«Είναι αποδεκτό ένα τεκμηριωμένο μερικό (accuracy <span style="color:#1a7f37">✓</span>, latency ~1.4×, energy ~3–13%) με εξήγηση γιατί το μοντέλο είναι δομικά δεμένο σε custom ops + overhead, μαζί με ένα working edge pipeline — ή απαιτείτε οπωσδήποτε το 2× / 30%;»</em></p>
+<hr>
+<h2>Ερωτήσεις προς την Επιτροπή / Call Owner — για να κινηθούμε ασφαλή, όχι στα τυφλά</h2>
+<p><strong>Σκοπός:</strong> πριν επενδύσουμε εβδομάδες στο σκληρό κομμάτι (Τοίχοι 2 &amp; 3 / KPI 2.5), να ευθυγραμμιστούμε στα <strong>κριτήρια αποδοχής</strong>. Κάθε ερώτηση συνοδεύεται από το <em>γιατί ρωτάμε</em> (τι ρίσκο μειώνει η απάντηση).</p>
+<h3>Ομάδα Α — Κριτήρια αποδοχής &amp; βαθμολόγησης (το πιο κρίσιμο)</h3>
+<ol start="1">
+<li><strong>Μερική αποδοχή του 2.5.</strong> Είναι αποδεκτό ένα τεκμηριωμένο A/B partial (accuracy <span style="color:#1a7f37">✓</span>, latency ~1.4×, energy ~3–13%) <strong>με αυστηρή εξήγηση</strong> γιατί το μοντέλο είναι δομικά custom-op-bound + overhead-bound; ή τα <strong>2× / 30% είναι hard pass/fail gates</strong>; <em>Γιατί: καθορίζει αν αξίζει το εβδομάδων στοίχημα ή αν κλείνουμε με έντιμο μερικό.</em></li>
+<li><strong>Binary ή partial credit ανά KPI.</strong> Κάθε KPI βαθμολογείται «met / not-met» (όλο το βάρος ή 0) ή με <strong>μερική πίστωση</strong>; <em>Γιατί: αν είναι binary, το 2.5 χωρίς 2× = 0 → αλλάζει όλη η στρατηγική.</em></li>
+<li><strong>Παραδοτέο vs στόχος.</strong> Για 2.4 &amp; 2.5, το ζητούμενο είναι να <strong>παραχθεί το report / A-B</strong> (όπως λέει η στήλη deliverables) ή να <strong>πιαστούν τα νούμερα</strong>; <em>Γιατί: το report το βγάζουμε σίγουρα· τα δομικά νούμερα όχι φθηνά.</em></li>
+</ol>
+<h3>Ομάδα Β — Scope &amp; ελευθερία μοντέλου</h3>
+<ol start="4">
+<li><strong>Αντικατάσταση μοντέλου.</strong> Το brief λέει «perception pipeline που παράγει 6-DoF grasp candidates» — όχι «Contact-GraspNet». Επιτρέπεται <strong>ελαφρύτερο 6-DoF μοντέλο</strong> για να πιάσουμε το latency, ή το Contact-GraspNet θεωρείται δεδομένο; <em>Γιατί: είναι η μόνη «καθαρή» διαδρομή προς 2× χωρίς custom plugins.</em></li>
+<li><strong>Απαίτηση 6-DoF.</strong> Επιβεβαίωση ότι πρέπει να είναι <strong>6-DoF</strong> (αυτό αποκλείει τα φθηνά antipodal / 4-DoF lightweight μοντέλα όπως GR-ConvNet). <em>Γιατί: περιορίζει ποια εναλλακτικά μοντέλα μετράνε.</em></li>
+</ol>
+<h3>Ομάδα Γ — Μεθοδολογία μετρήσεων</h3>
+<ol start="6">
+<li><strong>Ορισμός ενέργειας.</strong> Το «energy per successful lift» = <strong>συνολική ενέργεια πλακέτας</strong> (κυριαρχείται από ~4.8 W overhead) ή <strong>compute-only</strong>; <em>Γιατί: η μεθοδολογία καθορίζει αν το 30% είναι καν εφικτό.</em></li>
+<li><strong>Ορισμός «end-to-end grasp cycle».</strong> Το median latency μετράει μόνο <strong>inference</strong>, ή όλο το <strong>sense→reason→act</strong> (incl. ROS transport + κίνηση βραχίονα); <em>Γιατί: καθορίζει τι βελτιστοποιούμε και ποιο ratio αναφέρουμε.</em></li>
+<li><strong>Target device.</strong> Το brief λέει «Jetson-class». Είναι <strong>δεδομένο το Xavier NX</strong>, ή είναι αποδεκτό/διαθέσιμο <strong>νεότερο Orin</strong> (καλύτερο TensorRT + tensor cores); <em>Γιατί: νεότερο HW μαλακώνει τους Τοίχους 2 &amp; 4 — ίσως αλλάζει τη φύση του προβλήματος.</em></li>
+</ol>
+<h3>Ομάδα Δ — Διαδικασία / «safe»</h3>
+<ol start="9">
+<li><strong>Προσδοκία custom-plugin.</strong> Γνωρίζετε ότι το published Contact-GraspNet είναι ~93% custom-CUDA-op-bound, άρα το 2× απαιτεί custom TensorRT plugins (εβδομάδες, αβέβαιο) ή αλλαγή μοντέλου; Αναμένετε αυτό το έργο <strong>σε αυτό το milestone</strong>, ή είναι out-of-scope; <em>Γιατί: ξεκαθαρίζει αν περιμένουν εβδομάδες low-level engineering.</em></li>
+<li><strong>Partial-now-iterate vs one-shot.</strong> Μπορούμε να <strong>υποβάλουμε τεκμηριωμένο partial τώρα και να επαναλάβουμε</strong>, ή είναι μονή υποβολή; <em>Γιατί: de-risk «πρέπει να τα πετύχουμε όλα μονομιάς».</em></li>
+</ol>
+<h3>Η προτεινόμενη «ασφαλής» πορεία μας (παρακαλούμε επιβεβαιώστε)</h3>
+<ul>
+<li><strong>Ανεξάρτητα από τις απαντήσεις:</strong> κλείνουμε το <strong>harvest 70–78%</strong> — ολοκλήρωση 2.4 στο NX (FP16 + TF-TRT attempt + profiling), A/B writeup για 2.5, packaging για 2.6, καθαρό end-to-end log για 2.3. <strong>Σίγουρες μονάδες, χαμηλό ρίσκο.</strong></li>
+<li><strong>Μόνο αν το απαιτήσετε ρητά (Ερ. 1 / 9):</strong> μπαίνουμε στο <strong>2× moonshot</strong> (custom plugins ή αλλαγή μοντέλου) — εβδομάδες, αβέβαιο.</li>
+<li>Έτσι <strong>δεν πάμε στα τυφλά</strong>: ξεκαθαρίζουμε τα κριτήρια <em>πρώτα</em>, κάνουμε το σίγουρο κομμάτι <em>τώρα</em>, και επενδύουμε στο σκληρό κομμάτι <em>μόνο αν αξίζει</em>.</li>
+</ul>
+<hr>
+<p><em>Πηγή: <code>finaldocs/STATUS.md</code>, <code>finaldocs/goals/</code>. Για formal παραδοτέο: εξαγωγή σε docx/PDF (δες παρακάτω για το πώς, χωρίς pandoc).</em></p></body></html>

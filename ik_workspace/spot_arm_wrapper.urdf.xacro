@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  Wrapper that mounts the rai-opensource spot arm macro on a fixed `body`
+  link, with the tf_prefix matching our USD's joint naming (`arm0_`).
+
+  Replaces standalone_arm.urdf.xacro from rai-opensource which uses
+  $(find spot_description) — that needs ROS ament_index. We use a
+  plain relative include so the standalone xacro CLI can expand this
+  without ROS sourced.
+-->
+<robot name="spot_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Pull in the arm macro definition -->
+  <xacro:include filename="../spot_description/spot_description/urdf/spot_arm_macro.urdf" />
+
+  <!-- Root link that the arm gets mounted on. Must be `arm0_body` (the
+       prefixed name) because the macro parents arm_sh0 to `${tf_prefix}body`,
+       which expands to `arm0_body` for our prefix. The arm_sh0 joint origin
+       (xyz="0.292 0.0 0.188") is relative to this body link. -->
+  <link name="arm0_body"/>
+
+  <!-- Instantiate the arm with our USD's prefix so joint names match -->
+  <xacro:load_arm
+    tf_prefix="arm0_"
+    gripperless="false"
+    include_transmissions="false"/>
+
+</robot>

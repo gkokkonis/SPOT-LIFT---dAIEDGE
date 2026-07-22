@@ -105,7 +105,8 @@ tests/             offline test suite (EKF, energy parity)
 assets/            robot + environment USD files
 ```
 
-`finaldocs/` is the single source of truth for all project documentation.
+`finaldocs/` is the only docs source to trust (`old_docs/` is historical and may hold
+stale numbers).
 
 ---
 

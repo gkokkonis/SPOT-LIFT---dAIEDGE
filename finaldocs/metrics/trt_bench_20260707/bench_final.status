@@ -1,0 +1,5 @@
+BENCH 2048 fp32 exit=0 median = 252.12 ms
+BENCH 2048 fp16 exit=0 median = 212.714 ms
+BENCH 20000 fp32 exit=0 median = 283.078 ms
+BENCH 20000 fp16 exit=0 median = 243.918 ms
+ALLDONE

@@ -157,8 +157,8 @@ latency is PointNet++ at original precision" framing is mechanically sound. The 
    (5==5, real evidence) but the "top score 0.456 for both" equality lives only in the prose. No per-candidate
    score dump was committed.
 
-5. **Status is still ⚠️ Pending.** User feedback is "to come — bench just landed" and the status is
-   "⚠️ Pending user confirmation." Per our validation rule, this entry has NOT flipped to ✅.
+5. **Journal status is still ⚠️ Pending.** `journal.md:316-318`: "User feedback: (to come — bench just landed)"
+   and "Status: ⚠️ Pending user confirmation." Per our validation rule, this entry has NOT flipped to ✅.
 
 6. **Stale committee artifacts contradict the final framing.** The slide/doc *builders* (all dated
    2026-05-20, i.e. BEFORE the 2026-05-28 measurement) still describe KPI 2.4 as "4/5 sub-claims —

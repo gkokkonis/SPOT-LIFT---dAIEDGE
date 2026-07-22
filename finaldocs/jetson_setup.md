@@ -26,15 +26,15 @@ idempotent — re-running a step is safe.
 ```bash
 # From your desktop:
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""  # if you don't have a key yet
-ssh-copy-id -i ~/.ssh/id_ed25519.pub jetson@192.168.2.140
+ssh-copy-id -i ~/.ssh/id_ed25519.pub jetson@<NX_IP>
 # (type the Jetson's `jetson` user password once — set in the OEM first-boot wizard)
-ssh jetson@192.168.2.140 hostname   # verify passwordless
+ssh jetson@<NX_IP> hostname   # verify passwordless
 ```
 
 ### 0.2 Bootstrap the Jetson host (sudo password = `jetson`)
 
 ```bash
-ssh jetson@192.168.2.140 'bash -s' <<'EOF'
+ssh jetson@<NX_IP> 'bash -s' <<'EOF'
 set -e
 echo "jetson" | sudo -S apt-get update
 echo "jetson" | sudo -S DEBIAN_FRONTEND=noninteractive apt-get install -y \
@@ -43,17 +43,17 @@ echo "jetson" | sudo -S python3 -m pip install -U jetson-stats
 echo "jetson" | sudo -S usermod -aG docker $USER
 echo "jetson" | sudo -S systemctl enable --now docker
 echo "DONE — log out + back in for docker group, then verify:"
-echo "  ssh jetson@192.168.2.140 'docker ps'"
+echo "  ssh jetson@<NX_IP> 'docker ps'"
 EOF
 
 # After it finishes, prove docker is passwordless:
-ssh jetson@192.168.2.140 'docker ps'   # should print empty container list, no permission error
+ssh jetson@<NX_IP> 'docker ps'   # should print empty container list, no permission error
 ```
 
 ### 0.3 Pull the base ROS image (~5.2 GB, ~10 min on 74 Mbps WiFi)
 
 ```bash
-ssh jetson@192.168.2.140 'docker pull dustynv/ros:humble-ros-base-l4t-r35.3.1'
+ssh jetson@<NX_IP> 'docker pull dustynv/ros:humble-ros-base-l4t-r35.3.1'
 ```
 
 ### 0.4 Sync the repo to the Jetson
@@ -69,7 +69,7 @@ sudo apt install -y inotify-tools rsync
 ### 0.5 Build the brain image on the Jetson
 
 ```bash
-ssh jetson@192.168.2.140 'cd ~/SPOT-ARM-REPOSITORY && bash scripts/nx_build_brain.sh'
+ssh jetson@<NX_IP> 'cd ~/SPOT-ARM-REPOSITORY && bash scripts/nx_build_brain.sh'
 # Adds JAX[cpu] + dynamax + numpy on top of dustynv/ros base.
 # ~3 min if base image is already pulled.
 ```
@@ -86,7 +86,7 @@ EOF
 )
 
 # On Jetson, start the brain container:
-ssh jetson@192.168.2.140 'bash ~/SPOT-ARM-REPOSITORY/scripts/nx_run_brain.sh'
+ssh jetson@<NX_IP> 'bash ~/SPOT-ARM-REPOSITORY/scripts/nx_run_brain.sh'
 
 # On desktop:
 SPOT_BRAIN_TRANSPORT=ros ./scripts/start_isaac_sim_with_mcp.sh
@@ -100,7 +100,7 @@ fails, jump to §9 Troubleshooting.
 ### 0.7 Recovery — "I broke the brain container"
 
 ```bash
-ssh jetson@192.168.2.140 'docker rm -f spot_brain; bash ~/SPOT-ARM-REPOSITORY/scripts/nx_run_brain.sh'
+ssh jetson@<NX_IP> 'docker rm -f spot_brain; bash ~/SPOT-ARM-REPOSITORY/scripts/nx_run_brain.sh'
 # Container is throwaway — rebuild from the image, mount the synced repo.
 ```
 
@@ -118,7 +118,7 @@ ssh jetson@192.168.2.140 'docker rm -f spot_brain; bash ~/SPOT-ARM-REPOSITORY/sc
 
 ## 1. Hardware + OS (Jetson side)
 
-Captured live 2026-05-19 via `ssh jetson@192.168.2.140 'jetson_release'`.
+Captured live 2026-05-19 via `ssh jetson@<NX_IP> 'jetson_release'`.
 
 | | |
 |---|---|
@@ -137,19 +137,19 @@ Captured live 2026-05-19 via `ssh jetson@192.168.2.140 'jetson_release'`.
 
 | | Desktop | Jetson |
 |---|---|---|
-| IP | `192.168.11.31` | **`192.168.1.5`** (wired `eth0`, **primary** for ROS) · `192.168.2.140` (WiFi `wlan0`, fallback + mgmt) |
+| IP | `<NX_IP>` | **`<NX_IP>`** (wired `eth0`, **primary** for ROS) · `<NX_IP>` (WiFi `wlan0`, fallback + mgmt) |
 | Interface | wired (`enp129s0`) | wired (`eth0`) primary · WiFi (`wlan0`) fallback |
-| Subnet | `192.168.11.0/24` | `192.168.1.0/24` (eth0) · `192.168.2.0/24` (wlan0) |
-| Reachability | desktop↔Jetson routed via the gateways (`192.168.11.1` ↔ `192.168.1.1`); both Jetson IPs reachable from the desktop. **ICMP is heavily dropped on this LAN — judge liveness by SSH/TCP, not ping.** |
-| Latency (desktop→Jetson) | **wired `192.168.1.5` ≈ 1.2 ms, 0.2 ms jitter** · WiFi `192.168.2.140` 35 ms avg, **219 ms spikes** (measured 2026-06-03) |
+| Subnet | `<NX_IP>/24` | `<NX_IP>/24` (eth0) · `<NX_IP>/24` (wlan0) |
+| Reachability | desktop↔Jetson routed via the gateways (`<NX_IP>` ↔ `<NX_IP>`); both Jetson IPs reachable from the desktop. **ICMP is heavily dropped on this LAN — judge liveness by SSH/TCP, not ping.** |
+| Latency (desktop→Jetson) | **wired `<NX_IP>` ≈ 1.2 ms, 0.2 ms jitter** · WiFi `<NX_IP>` 35 ms avg, **219 ms spikes** (measured 2026-06-03) |
 | Download | ~74 Mbps measured at the Jetson (WiFi) |
 
 > **2026-06-03 — ROS data path on wired Ethernet.** `config/cyclonedds.xml` peer,
 > `dev_sync.sh`, and `run_kpi_benchmark.sh` default to the Jetson's wired `eth0`
-> (`192.168.1.5`) — ~1.2 ms vs WiFi's 35 ms / 219 ms spikes, which kills brain-tick
-> jitter. **WiFi `wlan0` (`192.168.2.140`) stays up** as fallback + management; the SSH
+> (`<NX_IP>`) — ~1.2 ms vs WiFi's 35 ms / 219 ms spikes, which kills brain-tick
+> jitter. **WiFi `wlan0` (`<NX_IP>`) stays up** as fallback + management; the SSH
 > command examples elsewhere in this doc use it and still work. Revert those three
-> defaults to `192.168.2.140` to put ROS back on WiFi. ⚠️ `192.168.1.5` is a DHCP lease —
+> defaults to `<NX_IP>` to put ROS back on WiFi. ⚠️ `<NX_IP>` is a DHCP lease —
 > if it changes, update the three defaults or pin it (static `eth0` / router reservation).
 
 **Implication for ROS 2:** multicast won't traverse the router → we use
@@ -199,7 +199,7 @@ docker pull dustynv/ros:humble-ros-base-l4t-r35.3.1
 Status check from desktop:
 
 ```bash
-ssh jetson@192.168.2.140 'tail -3 /tmp/docker_pull.log'
+ssh jetson@<NX_IP> 'tail -3 /tmp/docker_pull.log'
 ```
 
 ## 5. Brain container — what we build on top
@@ -258,7 +258,7 @@ in `SPOT_BRAIN_TRANSPORT=ros` mode.
 ```bash
 # One-time setup (on desktop):
 sudo apt install inotify-tools
-ssh-copy-id jetson@192.168.2.140      # already done
+ssh-copy-id jetson@<NX_IP>      # already done
 
 # Day-to-day:
 ./scripts/dev_sync.sh                  # watches forever, Ctrl-C to stop
@@ -286,16 +286,16 @@ SPOT_BRAIN_TRANSPORT=ros \
 
 # --- JETSON ---------------------------------------------------------------
 # Start the brain container (TBD — script to write):
-ssh jetson@192.168.2.140 'docker start -ai spot_brain'
+ssh jetson@<NX_IP> 'docker start -ai spot_brain'
 
 # Check status:
-ssh jetson@192.168.2.140 'docker ps; tail -20 /tmp/brain.log'
+ssh jetson@<NX_IP> 'docker ps; tail -20 /tmp/brain.log'
 
 # Restart the brain after a code change:
-ssh jetson@192.168.2.140 'docker restart spot_brain'
+ssh jetson@<NX_IP> 'docker restart spot_brain'
 
 # SoC power for the energy KPI:
-ssh jetson@192.168.2.140 'sudo jtop --json | head -30'
+ssh jetson@<NX_IP> 'sudo jtop --json | head -30'
 ```
 
 ## 9. Troubleshooting

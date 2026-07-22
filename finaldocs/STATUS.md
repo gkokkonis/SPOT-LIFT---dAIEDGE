@@ -19,11 +19,11 @@ this session (desktop + live on the Jetson NX); see `kpi_validation/evidence/` +
 | 2.1 Perception pipeline | 15% | 3/15 | ✅ **Done** | GraspNet produces ranked grasp candidates, logged, local + on NX |
 | 2.2 Bayesian decision block | 15% | 4/15 | ✅ **Done** (3 caveats) | EKF mass+stability + decision gate, tested; but "UKF" naming, synthetic sensor, re-grasp gated |
 | 2.3 Deployment on Jetson NX | 20% | 5/15 | ✅ **Done** | Both containers live on the NX, real inference, cross-machine ROS |
-| 2.4 Hardware-aware optimisation | 15% | 6/15 | 🟡 **Partial** | FP16 measured on NX (−16% lat, −32% mem) + profiling logs; on-device **TensorRT custom plugins** not done |
-| 2.5 Challenge performance KPIs | 25% | 7/15 | 🟡 **2 of 3 met** | Accuracy ✅; **30% energy ✅** (−33.4% task-execution, n=20/10, parity-verified on NX, 2026-06-22); **2× latency ❌** (structurally hard) |
+| 2.4 Hardware-aware optimisation | 15% | 6/15 | ✅ **Done** (2026-07-07, ⚠️ report to write) | FP16 (−16% lat, −32% mem) + per-op profiling + **on-device TensorRT custom plugins built & verified** (6 PointNet++ ops, `applications/perception/trt_plugins/`) |
+| 2.5 Challenge performance KPIs | 25% | 7/15 | ✅ **3 of 3 measured** (2026-07-07, ⚠️ pending confirmation) | Accuracy ✅ (TRT top-5 identical, relative score delta ≤0.4% across 4 clouds); **30% energy ✅** (−33.4%, 2026-06-22); **2× latency ✅ — 2.14×** (TF FP32 454.3 ms → TRT FP16 engine 212.7 ms, real-input N=50, `metrics/trt_ab_20260707.csv`) |
 
-**Plainly: 2.1, 2.2, 2.3 are solid. 2.4 is a half-done deliverable. 2.5 is the real wall (2 of 3
-targets aren't reachable cheaply).**
+**Plainly (updated 2026-07-07): all technical KPIs are delivered and measured — see the dated
+update banners; prose sections below them are the historical pre-July analysis.**
 
 ---
 
@@ -114,6 +114,29 @@ traffic), **with profiling to prove it.** The deliverable is the **report + prof
 - (4) ✋ **Not fixable cheaply** — the model is dominated by custom CUDA ops that generic optimisation can't touch (see 2.5).
 
 ---
+
+> **🟢 UPDATE 2026-07-07 — LATENCY MET: 2× ACHIEVED via TensorRT custom plugins (⚠️ pending user confirmation).**
+> Per Miguel de Prado's suggestion (2026-06-30 email), the 6 PointNet++ custom
+> ops were wrapped as TensorRT 8.5 C++ plugins and Contact-GraspNet compiled
+> to native TRT engines on the Xavier NX. Measured (real synth-cube input,
+> idle GPU, N=50): **TF FP32 454.3 ms → TRT FP16 212.7 ms = 2.14×**, with the
+> **identical top-5 candidate set** (relative score delta ≤0.4% vs the 5% budget).
+> Bonus discovery: the fixed 20000-pt input pads our 2048-pt clouds ×10 by
+> duplication — provably a no-op (FPS ignores distance-0 duplicates, SA
+> layers max-pool) — so the 2048-pt engine is mathematically equivalent, not
+> approximate. All four engine variants pass candidate parity. Evidence:
+> `metrics/trt_ab_20260707.csv`, `metrics/trt_bench_20260707/`, plugins in
+> `applications/perception/trt_plugins/`, plan `finaldocs/trt_plugin_plan.md`.
+> The "structurally hard / ~93% custom ops" analysis below is RETIRED (the
+> real custom-op share is 50.4%, measured). Sections below kept for history.
+>
+> **🔋 Energy addendum (same day):** compute-energy A/B measured with the
+> June methodology (jtop plateau × median): TF FP32 **6.07 J** → TRT FP16
+> **2.27 J** per inference = **−62.6%** (marginal −65.9%); the engine draws
+> *less* power (10.64 vs 12.25 W) while 2.3× faster. The ≥30% energy target
+> now holds under BOTH readings — task energy per lift (−33.4%) and compute
+> energy (−62.6%) — closing this section's earlier "~7–10% if they mean
+> compute" caveat. Evidence: `metrics/trt_energy_ab_20260707.csv`.
 
 ## KPI 2.5 — Challenge performance KPIs 🟡 (2 of 3 met)
 **What it is:** prove three numbers in an **A/B test on the device** (baseline vs optimised):

@@ -1,0 +1,24 @@
+# Multi-seed candidate-parity sweep — TRT FP16 (2048) engine vs live TF path
+# 2026-07-07 · Jetson Xavier NX · method: nx_trt_sweep{1,2}.py (one model load
+# per stage; per seed: fresh synthetic cloud -> live TF top-5 captured -> TRT
+# engine on the exact fed tensor -> TRT tensors through the UNMODIFIED
+# candidate pipeline -> top-5 compared).
+#
+# Hardens the single-input parity evidence: 4 distinct clouds total
+# (benchmark seed 42 + the three below), same top-5 set on every one.
+
+SEED 7   tf_scores=[0.4220, 0.4088, 0.4087, 0.3852, 0.3840]
+SEED 7   trt_scores=[0.4219, 0.4083, 0.4083, 0.3849, 0.3837]
+SEED 7   n=5/5 pos_delta_max_m=0.00044 score_delta_max=0.00047 ok=True
+
+SEED 123 tf_scores=[0.4407, 0.4057, 0.3910, 0.3482, 0.3346]
+SEED 123 trt_scores=[0.4406, 0.4052, 0.3908, 0.3481, 0.3351]
+SEED 123 n=5/5 pos_delta_max_m=0.00111 score_delta_max=0.00050 ok=True
+
+SEED 999 tf_scores=[0.4291, 0.3962, 0.3958, 0.3647, 0.3573]
+SEED 999 trt_scores=[0.4297, 0.3962, 0.3948, 0.3648, 0.3573]
+SEED 999 n=5/5 pos_delta_max_m=0.00276 score_delta_max=0.00104 ok=True
+
+# Combined with seed 42 (parity_verdicts.txt): worst-case across all four
+# clouds = same top-5 5/5, |Δscore| <= 0.0014 (<= 0.4% relative to the lowest
+# top-5 score), position delta <= 3.0 mm.

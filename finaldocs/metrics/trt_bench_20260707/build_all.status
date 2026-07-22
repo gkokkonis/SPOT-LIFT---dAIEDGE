@@ -1,0 +1,5 @@
+DONE 2048 fp32 exit=0
+DONE 2048 fp16 exit=0
+DONE 20000 fp32 exit=0
+DONE 20000 fp16 exit=0
+ALLDONE

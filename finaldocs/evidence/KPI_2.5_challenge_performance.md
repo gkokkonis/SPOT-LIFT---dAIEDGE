@@ -40,7 +40,7 @@ confirmation." My job: get a **real NX energy number** (jtop) to close it.
 ## What I verified (live, this session)
 
 ### NX is alive + harness reachable
-- SSH OK to `jetson@192.168.2.140` (host `jetson-x`). Containers
+- SSH OK to `jetson@<NX_IP>` (host `jetson-x`). Containers
   `spot_graspnet` (Up 7h) + `spot_brain` up. Images `spot_brain:latest`,
   `spot_graspnet:latest` present. (ICMP unreliable per task note; judged by SSH.)
 - jtop power API confirmed: `j.power["tot"]` = rail `VDD_IN`, key `power` in mW;

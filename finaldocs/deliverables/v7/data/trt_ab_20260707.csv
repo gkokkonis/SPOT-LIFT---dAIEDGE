@@ -1,0 +1,6 @@
+config,points,precision,median_gpu_ms,speedup_vs_tf_fp32,top5_same,score_delta_max,pos_delta_max_m,parity_verdict,measured_iso,protocol
+tf_baseline,20000,fp32,454.3,1.00,5/5,0.0,0.0,reference,2026-06-03,nx_fp16_ab.csv idle-node in-container N=25 (KPI baseline)
+trt_20000_fp32,20000,fp32,283.1,1.60,5/5,0.00000,0.00016,tensor_ok+candidates_ok,2026-07-07,trtexec loadInputs=real synth-cube cloud N=50 idle GPU
+trt_20000_fp16,20000,fp16,243.9,1.86,5/5,0.00135,0.00304,candidates_ok,2026-07-07,trtexec loadInputs=real synth-cube cloud N=50 idle GPU
+trt_2048_fp32,2048,fp32,252.1,1.80,5/5,0.00000,0.00043,tensor_ok+candidates_ok,2026-07-07,trtexec loadInputs=real synth-cube cloud N=50 idle GPU
+trt_2048_fp16,2048,fp16,212.7,2.14,5/5,0.00144,0.00287,candidates_ok,2026-07-07,trtexec loadInputs=real synth-cube cloud N=50 idle GPU

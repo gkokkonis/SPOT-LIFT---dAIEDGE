@@ -1,0 +1,122 @@
+&&&& RUNNING TensorRT.trtexec [TensorRT v8502] # /usr/src/tensorrt/bin/trtexec --loadEngine=cgn_20000_fp32.engine --plugins=./spot_pn2_plugins.so --loadInputs=points:/home/jetson/SPOT-ARM-REPOSITORY/logs/trt_spike/points_fed.bin --exportOutput=trt_out_20000_fp32.json --iterations=50 --warmUp=2000
+[07/07/2026-04:07:55] [I] === Model Options ===
+[07/07/2026-04:07:55] [I] Format: *
+[07/07/2026-04:07:55] [I] Model: 
+[07/07/2026-04:07:55] [I] Output:
+[07/07/2026-04:07:55] [I] === Build Options ===
+[07/07/2026-04:07:55] [I] Max batch: 1
+[07/07/2026-04:07:55] [I] Memory Pools: workspace: default, dlaSRAM: default, dlaLocalDRAM: default, dlaGlobalDRAM: default
+[07/07/2026-04:07:55] [I] minTiming: 1
+[07/07/2026-04:07:55] [I] avgTiming: 8
+[07/07/2026-04:07:55] [I] Precision: FP32
+[07/07/2026-04:07:55] [I] LayerPrecisions: 
+[07/07/2026-04:07:55] [I] Calibration: 
+[07/07/2026-04:07:55] [I] Refit: Disabled
+[07/07/2026-04:07:55] [I] Sparsity: Disabled
+[07/07/2026-04:07:55] [I] Safe mode: Disabled
+[07/07/2026-04:07:55] [I] DirectIO mode: Disabled
+[07/07/2026-04:07:55] [I] Restricted mode: Disabled
+[07/07/2026-04:07:55] [I] Build only: Disabled
+[07/07/2026-04:07:55] [I] Save engine: 
+[07/07/2026-04:07:55] [I] Load engine: cgn_20000_fp32.engine
+[07/07/2026-04:07:55] [I] Profiling verbosity: 0
+[07/07/2026-04:07:55] [I] Tactic sources: Using default tactic sources
+[07/07/2026-04:07:55] [I] timingCacheMode: local
+[07/07/2026-04:07:55] [I] timingCacheFile: 
+[07/07/2026-04:07:55] [I] Heuristic: Disabled
+[07/07/2026-04:07:55] [I] Preview Features: Use default preview flags.
+[07/07/2026-04:07:55] [I] Input(s)s format: fp32:CHW
+[07/07/2026-04:07:55] [I] Output(s)s format: fp32:CHW
+[07/07/2026-04:07:55] [I] Input build shapes: model
+[07/07/2026-04:07:55] [I] Input calibration shapes: model
+[07/07/2026-04:07:55] [I] === System Options ===
+[07/07/2026-04:07:55] [I] Device: 0
+[07/07/2026-04:07:55] [I] DLACore: 
+[07/07/2026-04:07:55] [I] Plugins: ./spot_pn2_plugins.so
+[07/07/2026-04:07:55] [I] === Inference Options ===
+[07/07/2026-04:07:55] [I] Batch: 1
+[07/07/2026-04:07:55] [I] Input inference shapes: model
+[07/07/2026-04:07:55] [I] Iterations: 50
+[07/07/2026-04:07:55] [I] Duration: 3s (+ 2000ms warm up)
+[07/07/2026-04:07:55] [I] Sleep time: 0ms
+[07/07/2026-04:07:55] [I] Idle time: 0ms
+[07/07/2026-04:07:55] [I] Streams: 1
+[07/07/2026-04:07:55] [I] ExposeDMA: Disabled
+[07/07/2026-04:07:55] [I] Data transfers: Enabled
+[07/07/2026-04:07:55] [I] Spin-wait: Disabled
+[07/07/2026-04:07:55] [I] Multithreading: Disabled
+[07/07/2026-04:07:55] [I] CUDA Graph: Disabled
+[07/07/2026-04:07:55] [I] Separate profiling: Disabled
+[07/07/2026-04:07:55] [I] Time Deserialize: Disabled
+[07/07/2026-04:07:55] [I] Time Refit: Disabled
+[07/07/2026-04:07:55] [I] NVTX verbosity: 0
+[07/07/2026-04:07:55] [I] Persistent Cache Ratio: 0
+[07/07/2026-04:07:55] [I] Inputs:
+[07/07/2026-04:07:55] [I] points<-/home/jetson/SPOT-ARM-REPOSITORY/logs/trt_spike/points_fed.bin
+[07/07/2026-04:07:55] [I] === Reporting Options ===
+[07/07/2026-04:07:55] [I] Verbose: Disabled
+[07/07/2026-04:07:55] [I] Averages: 10 inferences
+[07/07/2026-04:07:55] [I] Percentiles: 90,95,99
+[07/07/2026-04:07:55] [I] Dump refittable layers:Disabled
+[07/07/2026-04:07:55] [I] Dump output: Disabled
+[07/07/2026-04:07:55] [I] Profile: Disabled
+[07/07/2026-04:07:55] [I] Export timing to JSON file: 
+[07/07/2026-04:07:55] [I] Export output to JSON file: trt_out_20000_fp32.json
+[07/07/2026-04:07:55] [I] Export profile to JSON file: 
+[07/07/2026-04:07:55] [I] 
+[07/07/2026-04:07:55] [I] === Device Information ===
+[07/07/2026-04:07:55] [I] Selected Device: Xavier
+[07/07/2026-04:07:55] [I] Compute Capability: 7.2
+[07/07/2026-04:07:55] [I] SMs: 6
+[07/07/2026-04:07:55] [I] Compute Clock Rate: 1.109 GHz
+[07/07/2026-04:07:55] [I] Device Global Memory: 14884 MiB
+[07/07/2026-04:07:55] [I] Shared Memory per SM: 96 KiB
+[07/07/2026-04:07:55] [I] Memory Bus Width: 256 bits (ECC disabled)
+[07/07/2026-04:07:55] [I] Memory Clock Rate: 1.109 GHz
+[07/07/2026-04:07:55] [I] 
+[07/07/2026-04:07:55] [I] TensorRT version: 8.5.2
+[07/07/2026-04:07:55] [I] Loading supplied plugin library: ./spot_pn2_plugins.so
+[07/07/2026-04:07:55] [I] Engine loaded in 0.0381816 sec.
+[07/07/2026-04:07:57] [I] [TRT] Loaded engine size: 9 MiB
+[07/07/2026-04:08:01] [I] [TRT] [MemUsageChange] Init cuBLAS/cuBLASLt: CPU +260, GPU +404, now: CPU 509, GPU 5995 (MiB)
+[07/07/2026-04:08:02] [I] [TRT] [MemUsageChange] Init cuDNN: CPU +83, GPU +138, now: CPU 592, GPU 6133 (MiB)
+[07/07/2026-04:08:02] [I] [TRT] [MemUsageChange] TensorRT-managed allocation in engine deserialization: CPU +0, GPU +19, now: CPU 0, GPU 19 (MiB)
+[07/07/2026-04:08:02] [I] Engine deserialized in 6.48843 sec.
+[07/07/2026-04:08:02] [I] [TRT] [MemUsageChange] Init cuBLAS/cuBLASLt: CPU +0, GPU +0, now: CPU 592, GPU 6143 (MiB)
+[07/07/2026-04:08:02] [I] [TRT] [MemUsageChange] Init cuDNN: CPU +0, GPU +0, now: CPU 592, GPU 6143 (MiB)
+[07/07/2026-04:08:02] [I] [TRT] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +356, now: CPU 0, GPU 375 (MiB)
+[07/07/2026-04:08:02] [I] Setting persistentCacheLimit to 0 bytes.
+[07/07/2026-04:08:02] [I] Using values loaded from /home/jetson/SPOT-ARM-REPOSITORY/logs/trt_spike/points_fed.bin for input points
+[07/07/2026-04:08:02] [I] Created input binding for points with dimensions 1x20000x3
+[07/07/2026-04:08:02] [I] Using random values for output pred_points
+[07/07/2026-04:08:02] [I] Created output binding for pred_points with dimensions 1x2048x3
+[07/07/2026-04:08:02] [I] Using random values for output scores
+[07/07/2026-04:08:02] [I] Created output binding for scores with dimensions 1x2048x1
+[07/07/2026-04:08:02] [I] Using random values for output offset_bins
+[07/07/2026-04:08:02] [I] Created output binding for offset_bins with dimensions 1x2048
+[07/07/2026-04:08:02] [I] Using random values for output grasp_preds
+[07/07/2026-04:08:02] [I] Created output binding for grasp_preds with dimensions 1x2048x4x4
+[07/07/2026-04:08:02] [I] Starting inference
+[07/07/2026-04:08:18] [I] Warmup completed 6 queries over 2000 ms
+[07/07/2026-04:08:18] [I] Timing trace has 50 queries over 14.4342 s
+[07/07/2026-04:08:18] [I] 
+[07/07/2026-04:08:18] [I] === Trace details ===
+[07/07/2026-04:08:18] [I] Trace averages of 10 runs:
+[07/07/2026-04:08:18] [I] Average on 10 runs - GPU latency: 283.091 ms - Host latency: 283.163 ms (enqueue 5.41053 ms)
+[07/07/2026-04:08:18] [I] Average on 10 runs - GPU latency: 283.047 ms - Host latency: 283.117 ms (enqueue 4.90439 ms)
+[07/07/2026-04:08:18] [I] Average on 10 runs - GPU latency: 282.908 ms - Host latency: 282.966 ms (enqueue 5.0167 ms)
+[07/07/2026-04:08:18] [I] Average on 10 runs - GPU latency: 283.098 ms - Host latency: 283.156 ms (enqueue 4.82959 ms)
+[07/07/2026-04:08:18] [I] Average on 10 runs - GPU latency: 282.978 ms - Host latency: 283.035 ms (enqueue 4.86152 ms)
+[07/07/2026-04:08:18] [I] 
+[07/07/2026-04:08:18] [I] === Performance summary ===
+[07/07/2026-04:08:18] [I] Throughput: 3.464 qps
+[07/07/2026-04:08:18] [I] Latency: min = 282.447 ms, max = 283.626 ms, mean = 283.088 ms, median = 283.078 ms, percentile(90%) = 283.358 ms, percentile(95%) = 283.46 ms, percentile(99%) = 283.626 ms
+[07/07/2026-04:08:18] [I] Enqueue Time: min = 4.44092 ms, max = 6.4458 ms, mean = 5.00455 ms, median = 4.93848 ms, percentile(90%) = 5.41797 ms, percentile(95%) = 5.51709 ms, percentile(99%) = 6.4458 ms
+[07/07/2026-04:08:18] [I] H2D Latency: min = 0.0332031 ms, max = 0.115967 ms, mean = 0.0490698 ms, median = 0.0410156 ms, percentile(90%) = 0.0708008 ms, percentile(95%) = 0.0776367 ms, percentile(99%) = 0.115967 ms
+[07/07/2026-04:08:18] [I] GPU Compute Time: min = 282.393 ms, max = 283.545 ms, mean = 283.024 ms, median = 283.026 ms, percentile(90%) = 283.293 ms, percentile(95%) = 283.378 ms, percentile(99%) = 283.545 ms
+[07/07/2026-04:08:18] [I] D2H Latency: min = 0.00878906 ms, max = 0.0175781 ms, mean = 0.0141504 ms, median = 0.0136719 ms, percentile(90%) = 0.015625 ms, percentile(95%) = 0.0161133 ms, percentile(99%) = 0.0175781 ms
+[07/07/2026-04:08:18] [I] Total Host Walltime: 14.4342 s
+[07/07/2026-04:08:18] [I] Total GPU Compute Time: 14.1512 s
+[07/07/2026-04:08:18] [I] Explanations of the performance metrics are printed in the verbose logs.
+[07/07/2026-04:08:18] [I] 
+&&&& PASSED TensorRT.trtexec [TensorRT v8502] # /usr/src/tensorrt/bin/trtexec --loadEngine=cgn_20000_fp32.engine --plugins=./spot_pn2_plugins.so --loadInputs=points:/home/jetson/SPOT-ARM-REPOSITORY/logs/trt_spike/points_fed.bin --exportOutput=trt_out_20000_fp32.json --iterations=50 --warmUp=2000

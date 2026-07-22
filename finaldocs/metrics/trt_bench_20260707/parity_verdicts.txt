@@ -1,0 +1,51 @@
+# Candidate-level parity — TRT engines vs TF reference (2026-07-07, Jetson Xavier NX)
+# Method: finaldocs/tools/nx_trt_parity2.py — TRT output tensors piped through the
+# UNMODIFIED selection/NMS pipeline (sess.run mocked), top-5 compared to the TF
+# reference captured by nx_trt_parity1.py. Input: synthetic cube cloud, seed 42
+# (same generator as nx_fp16_ab.csv / bench_cgn_optim.py).
+# TF reference top-5 scores: [0.4562, 0.4266, 0.4107, 0.3795, 0.3461]
+
+########## PARITY 2048 fp32 (Route B) ##########
+TENSOR grasp_preds maxabs=3.93689e-05 rel=3.937e-05
+TENSOR scores maxabs=8.04663e-07 rel=1.764e-06
+TENSOR pred_points maxabs=5.02914e-08 rel=1.475e-06
+TENSOR offset_bins maxabs=3.72529e-08 rel=5.517e-07
+TRT_TOP5 n=5 scores=[0.4562, 0.4266, 0.4107, 0.3795, 0.3461]
+TOP5_MATCH pos_delta_max_m=0.00043 score_delta_max=0.00000 same_count=5/5
+PARITY_VERDICT tensor_ok=True candidates_ok=True
+
+########## PARITY 2048 fp16 (Route B — the 2.14x engine) ##########
+TENSOR grasp_preds maxabs=0.2923 rel=0.2923
+TENSOR scores maxabs=0.00181526 rel=0.003979
+TENSOR pred_points maxabs=5.02914e-08 rel=1.475e-06
+TENSOR offset_bins maxabs=0.0635327 rel=0.9408
+TRT_TOP5 n=5 scores=[0.4565, 0.4263, 0.4106, 0.3785, 0.3446]
+TOP5_MATCH pos_delta_max_m=0.00287 score_delta_max=0.00144 same_count=5/5
+PARITY_VERDICT tensor_ok=False candidates_ok=True
+# note: tensor_ok False = strict 5e-3 tensor threshold tripped by FP16 drift on
+# non-top-5 borderline points (one discrete offset-bin flip); the KPI criterion
+# is the candidate set — same 5 grasps, score delta 0.14% vs 5% budget.
+
+########## PARITY 20000 fp32 (Route A) ##########
+TENSOR grasp_preds maxabs=3.93689e-05 rel=3.937e-05
+TENSOR scores maxabs=8.04663e-07 rel=1.764e-06
+TENSOR pred_points maxabs=5.02914e-08 rel=1.475e-06
+TENSOR offset_bins maxabs=3.72529e-08 rel=5.517e-07
+TRT_TOP5 n=5 scores=[0.4562, 0.4266, 0.4107, 0.3795, 0.3461]
+TOP5_MATCH pos_delta_max_m=0.00016 score_delta_max=0.00000 same_count=5/5
+PARITY_VERDICT tensor_ok=True candidates_ok=True
+
+########## PARITY 20000 fp16 (Route A) ##########
+TENSOR grasp_preds maxabs=0.317996 rel=0.318
+TENSOR scores maxabs=0.00168887 rel=0.003702
+TENSOR pred_points maxabs=5.02914e-08 rel=1.475e-06
+TENSOR offset_bins maxabs=0.0635327 rel=0.9408
+TRT_TOP5 n=5 scores=[0.4565, 0.4266, 0.4104, 0.3786, 0.3447]
+TOP5_MATCH pos_delta_max_m=0.00304 score_delta_max=0.00135 same_count=5/5
+PARITY_VERDICT tensor_ok=False candidates_ok=True
+
+# Padding no-op observation: pred_points maxabs=5.02914e-08 for the 2048-pt
+# engines means FPS selected the SAME centers from 2048 unique points as TF
+# did from the 20000-pt (x10 duplicated) input — duplicates sit at distance 0
+# (never preferred by FPS) and SA neighborhoods are max-pooled (duplicates
+# contribute nothing). The 2048-pt engines are mathematically equivalent.
